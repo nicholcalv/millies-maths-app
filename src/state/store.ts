@@ -1,0 +1,125 @@
+import { useSyncExternalStore } from 'react'
+import { SKILLS } from '../curriculum/skills'
+import type { Progress } from '../engine/mastery'
+
+/*
+ * All app data lives on the device in localStorage for now. Everything goes
+ * through this module, so syncing to Supabase later only changes this file.
+ */
+
+export interface SessionLog {
+  day: string
+  minutes: number
+  correct: number
+  total: number
+  focusSkill: string | null
+}
+
+export interface Settings {
+  weeklyGoal: number
+  readAloud: boolean
+  timedGames: boolean
+  pin: string | null
+}
+
+export interface AppData {
+  version: 1
+  profile: { name: string; companion: string } | null
+  progress: Progress
+  missions: { numberDone: boolean; factsDone: boolean }
+  sessions: SessionLog[]
+  stars: number
+  factDashBest: number
+  chestDay: string | null
+  settings: Settings
+}
+
+const KEY = 'millies-maths:v1'
+
+export function freshData(): AppData {
+  return {
+    version: 1,
+    profile: null,
+    progress: {},
+    missions: { numberDone: false, factsDone: false },
+    sessions: [],
+    stars: 0,
+    factDashBest: 0,
+    chestDay: null,
+    settings: { weeklyGoal: 5, readAloud: true, timedGames: true, pin: null },
+  }
+}
+
+function load(): AppData {
+  try {
+    const raw = localStorage.getItem(KEY)
+    if (!raw) return freshData()
+    const parsed = JSON.parse(raw) as AppData
+    return { ...freshData(), ...parsed, settings: { ...freshData().settings, ...parsed.settings } }
+  } catch {
+    return freshData()
+  }
+}
+
+let data: AppData = typeof localStorage === 'undefined' ? freshData() : load()
+const listeners = new Set<() => void>()
+
+export function getData(): AppData {
+  return data
+}
+
+export function update(fn: (d: AppData) => AppData): void {
+  data = fn(data)
+  try {
+    localStorage.setItem(KEY, JSON.stringify(data))
+  } catch {
+    // Storage full or private mode: keep working in memory.
+  }
+  listeners.forEach((l) => l())
+}
+
+export function resetAll(): void {
+  update(() => freshData())
+}
+
+export function useData(): AppData {
+  return useSyncExternalStore(
+    (cb) => {
+      listeners.add(cb)
+      return () => listeners.delete(cb)
+    },
+    () => data,
+  )
+}
+
+/** Creatures hatch from secure skills; each skill always hatches the same one. */
+export const CREATURES = ['🐣', '🦊', '🐢', '🦄', '🐙', '🦜', '🐨', '🦘', '🐬', '🦋', '🐝', '🦔', '🐳', '🦩', '🐸', '🐧', '🦉', '🐞', '🦦', '🐼', '🦭', '🐠', '🦚', '🐿️', '🦖', '🐌', '🦀', '🐇', '🦥', '🐊', '🦓', '🐘', '🦒', '🐆', '🦬']
+
+export function creatureFor(skillId: string): string {
+  const i = SKILLS.findIndex((s) => s.id === skillId)
+  return CREATURES[i % CREATURES.length]
+}
+
+export interface Companion {
+  id: string
+  name: string
+  emoji: string
+}
+
+export const COMPANIONS: Companion[] = [
+  { id: 'otter', name: 'Ollie the Otter', emoji: '🦦' },
+  { id: 'dragon', name: 'Ziggy the Dragon', emoji: '🐉' },
+  { id: 'cat', name: 'Pixel the Cat', emoji: '🐱' },
+  { id: 'koala', name: 'Kip the Koala', emoji: '🐨' },
+]
+
+export function companionOf(d: AppData): Companion {
+  return COMPANIONS.find((c) => c.id === d.profile?.companion) ?? COMPANIONS[0]
+}
+
+/** Sessions done in the current week (Monday start). */
+export function sessionsThisWeek(d: AppData, now = new Date()): SessionLog[] {
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7))
+  const start = `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`
+  return d.sessions.filter((s) => s.day >= start)
+}
