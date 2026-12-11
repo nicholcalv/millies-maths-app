@@ -1,3 +1,6 @@
+import { companionOf, getData } from '../state/store'
+import { HelpPanel } from './HelpPanel'
+import { ConfettiSweep, SadCows } from './Reactions'
 import { useEffect, useRef, useState } from 'react'
 import { isCorrectNumber, parseNumber } from '../engine/session'
 import type { Question } from '../engine/types'
@@ -36,6 +39,9 @@ export function QuestionCard({ question, mode, readAloud, onDone }: {
   const [feedback, setFeedback] = useState<{ tone: 'good' | 'bad' | 'show'; text: string } | null>(null)
   const [hintsShown, setHintsShown] = useState(0)
   const [finished, setFinished] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
+  const [lastWrong, setLastWrong] = useState<string | undefined>()
+  const [burst, setBurst] = useState<{ kind: 'yay' | 'moo'; n: number } | null>(null)
   const started = useRef(0)
   const elapsed = useRef(0)
 
@@ -47,14 +53,15 @@ export function QuestionCard({ question, mode, readAloud, onDone }: {
     if (mode === 'placement') setTimeout(() => onDone(result), 650)
   }
 
-  const check = (ok: boolean, numeric?: number) => {
+  const check = (ok: boolean, numeric?: number, label?: string) => {
     if (finished) return
     if (tries === 0) elapsed.current = performance.now() - started.current
     const first = tries === 0
-    if (first) setFirstCorrect(ok)
+    if (first && firstCorrect === null) setFirstCorrect(ok)
     setTries((t) => t + 1)
 
     if (ok) {
+      setBurst((b) => ({ kind: 'yay', n: (b?.n ?? 0) + 1 }))
       setFeedback({ tone: 'good', text: PRAISE[Math.floor(Math.random() * PRAISE.length)] })
       finish(true)
       return
@@ -64,6 +71,8 @@ export function QuestionCard({ question, mode, readAloud, onDone }: {
       finish(false)
       return
     }
+    setBurst((b) => ({ kind: 'moo', n: (b?.n ?? 0) + 1 }))
+    setLastWrong(label ?? (numeric !== undefined ? String(numeric) : undefined))
     const mis = numeric !== undefined ? question.misconceptions?.find((m) => m.value === numeric) : undefined
     if (first) {
       setFeedback({ tone: 'bad', text: mis?.feedback ?? ENCOURAGE[Math.floor(Math.random() * ENCOURAGE.length)] })
@@ -92,6 +101,8 @@ export function QuestionCard({ question, mode, readAloud, onDone }: {
 
   return (
     <div className="question-card">
+      {burst?.kind === 'yay' && <ConfettiSweep key={burst.n} />}
+      {burst?.kind === 'moo' && <SadCows key={burst.n} />}
       <div className="prompt-row">
         <h2 className="prompt"><PromptText text={question.prompt} /></h2>
         <button type="button" className="icon-btn" aria-label="Read aloud" onClick={() => speak(question.speak ?? question.prompt)}>🔊</button>
@@ -118,7 +129,7 @@ export function QuestionCard({ question, mode, readAloud, onDone }: {
           disabled={finished}
           onPick={(i) => {
             setPicked(i)
-            check(i === a.correctIndex)
+            check(i === a.correctIndex, undefined, a.options[i])
           }}
         />
       )}
@@ -155,6 +166,21 @@ export function QuestionCard({ question, mode, readAloud, onDone }: {
       {mode === 'practice' && !finished && tries === 0 && (
         <button type="button" className="hint-btn subtle" onClick={() => setHintsShown((h) => Math.max(h, 1))}>💡 Need a hint?</button>
       )}
+
+      {mode === 'practice' && (
+        <button
+          type="button"
+          className="help-btn"
+          onClick={() => {
+            // Help before answering means this one won't count as correct first time.
+            if (firstCorrect === null) setFirstCorrect(false)
+            setHelpOpen(true)
+          }}
+        >
+          🆘 Help me
+        </button>
+      )}
+      {helpOpen && <HelpPanel question={question} wrong={lastWrong} buddy={companionOf(getData()).emoji} onClose={() => setHelpOpen(false)} />}
 
       {finished && mode === 'practice' && (
         <button type="button" className="next-btn" autoFocus onClick={() => onDone({ correct: firstCorrect ?? false, ms: elapsed.current })}>

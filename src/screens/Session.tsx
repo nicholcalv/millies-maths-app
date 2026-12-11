@@ -16,10 +16,10 @@ const PHASE_LABEL: Record<Phase, string> = {
   review: '🔁 Mixed review',
 }
 
-export function Session({ onExit }: { onExit: () => void }) {
+export function Session({ onExit, island }: { onExit: () => void; island?: string }) {
   const data = useData()
   const buddy = companionOf(data)
-  const [plan] = useState(() => buildSession(getData().progress, defaultRng))
+  const [plan] = useState(() => buildSession(getData().progress, defaultRng, undefined, island))
   const [items, setItems] = useState<SessionItem[]>(plan.items)
   const [index, setIndex] = useState(0)
   const [lessonSeen, setLessonSeen] = useState(!plan.showLesson)

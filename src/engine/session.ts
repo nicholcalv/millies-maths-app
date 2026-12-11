@@ -1,5 +1,5 @@
 import { GENERATORS } from '../curriculum/generators'
-import { SKILLS } from '../curriculum/skills'
+import { SKILLS, SKILL_BY_ID } from '../curriculum/skills'
 import { shuffle } from './rng'
 import { dueForReview, frontier, stateOf, today, type Progress } from './mastery'
 import type { Question, Rng } from './types'
@@ -30,7 +30,8 @@ function warmupSkills(progress: Progress): string[] {
   return list.length ? list : ['add20']
 }
 
-export function buildSession(progress: Progress, rng: Rng, day = today()): SessionPlan {
+/** Builds a session. With an island, practice focuses on that island's next skill when one is ready. */
+export function buildSession(progress: Progress, rng: Rng, day = today(), island?: string): SessionPlan {
   const items: SessionItem[] = []
 
   const warm = warmupSkills(progress).slice(0, 3)
@@ -39,7 +40,8 @@ export function buildSession(progress: Progress, rng: Rng, day = today()): Sessi
     items.push({ phase: 'warmup', question: GENERATORS[id](rng), isReview: false })
   }
 
-  const focus = frontier(progress, 1)[0] ?? null
+  const ready = frontier(progress, SKILLS.length)
+  const focus = (island && ready.find((id) => SKILL_BY_ID[id]?.island === island)) || ready[0] || null
   const showLesson = focus !== null && stateOf(progress, focus).attempts.length === 0
   if (focus) {
     for (let i = 0; i < PRACTICE_COUNT; i++) items.push({ phase: 'practice', question: GENERATORS[focus](rng), isReview: false })

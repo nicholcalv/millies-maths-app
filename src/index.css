@@ -227,3 +227,116 @@ button:disabled { cursor: default; }
 .family-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 28px; font-weight: 800; letter-spacing: 2px; background: #f3f7ff; border-radius: 14px; padding: 10px 16px; display: inline-block; margin: 4px 0; user-select: all; }
 .code-input { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 22px; padding: 10px 14px; border-radius: 12px; border: 3px solid #cfe0f7; width: min(100%, 360px); text-transform: uppercase; }
 .warn { color: #9a5b00; }
+
+/* Answer reactions */
+.sweep, .sad-cows { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 20; }
+.sweep span { position: absolute; left: -20px; animation-name: sweep; animation-timing-function: cubic-bezier(.2,.6,.4,1); animation-fill-mode: forwards; }
+@keyframes sweep {
+  0% { left: -20px; transform: translateY(0) rotate(0); opacity: 1; }
+  50% { transform: translateY(var(--rise)) rotate(360deg); }
+  90% { opacity: 1; }
+  100% { left: 105vw; transform: translateY(calc(var(--rise) * -0.5 + 60px)) rotate(900deg); opacity: 0; }
+}
+.sad-cow { position: absolute; bottom: -90px; animation: cow-rise 1.9s ease-out forwards; filter: saturate(.7); }
+.sad-cow .tear { position: absolute; font-size: .35em; left: 18%; top: 42%; animation: tear 1s ease-in .4s infinite; }
+@keyframes cow-rise {
+  0% { bottom: -90px; transform: rotate(0); opacity: 1; }
+  30% { bottom: 18vh; transform: rotate(-10deg); }
+  45% { transform: rotate(10deg); }
+  60% { transform: rotate(-6deg); opacity: 1; }
+  100% { bottom: 22vh; transform: rotate(0) translateY(20px); opacity: 0; }
+}
+@keyframes tear { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(26px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .sweep span, .sad-cow { animation-duration: .01s; }
+}
+
+/* Island map */
+.map-wrap { margin-top: 16px; border-radius: 36px; box-shadow: 0 8px 0 #2b86c0, 0 16px 40px rgba(31,42,68,.15); overflow: hidden; touch-action: manipulation; }
+.map { display: block; width: 100%; height: auto; }
+.map-island { cursor: pointer; outline: none; transition: transform .2s; transform-box: fill-box; transform-origin: center; }
+.map-island:hover, .map-island:focus-visible { transform: scale(1.04); }
+.map-island:active { transform: scale(.97); }
+.map-island.unexplored { filter: saturate(.75); }
+.map-label { font-size: 19px; font-weight: 800; fill: var(--ink); }
+.map-count { font-size: 12px; font-weight: 900; fill: var(--ink); }
+.map-egg { opacity: .85; }
+.map-creature { animation: bob 2.4s ease-in-out infinite; }
+.route { fill: none; stroke: #fff; stroke-width: 5; stroke-dasharray: 2 14; stroke-linecap: round; opacity: .7; }
+.waves { animation: drift 12s linear infinite; }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(-90px); } }
+.surf { animation: surf 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes surf { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+.boat { animation: sail 40s linear infinite; }
+@keyframes sail { 0% { transform: translate(-60px, 0); } 50% { transform: translate(500px, -20px); } 100% { transform: translate(1060px, 10px); } }
+.whale { animation: bob 4s ease-in-out infinite; }
+.bob-slow { animation: bob 5s ease-in-out infinite; }
+.sway { animation: sway 4s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+@keyframes sway { 0%,100% { rotate: -3deg; } 50% { rotate: 3deg; } }
+.falls { animation: shimmer 1.2s linear infinite; }
+@keyframes shimmer { 0%,100% { opacity: 1; } 50% { opacity: .75; } }
+.flag { animation: shimmer 1.5s ease-in-out infinite; }
+.beam { animation: shimmer 1s ease-in-out infinite; }
+.map-buddy text { animation: bob 1.8s ease-in-out infinite; }
+.map-chest { cursor: pointer; }
+.map-chest .glow { animation: surf 1.2s ease-in-out infinite; }
+.map-chest text { animation: wiggle 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.map-tip { text-align: center; font-weight: 700; margin: 10px 0 0; }
+
+.sheet-backdrop { position: fixed; inset: 0; background: rgba(31,42,68,.35); z-index: 15; display: flex; align-items: flex-end; justify-content: center; animation: pop .15s ease-out; }
+.island-sheet { position: relative; background: #fff; width: min(640px, 100%); border-radius: 30px 30px 0 0; padding: 22px 24px 30px; max-height: 85vh; overflow-y: auto; animation: slideup .25s ease-out; }
+@keyframes slideup { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.sheet-close { position: absolute; right: 14px; top: 12px; border: none; background: #edf2fa; border-radius: 50%; width: 40px; height: 40px; font-size: 18px; }
+.sheet-title { font-size: 26px; }
+.sheet-skills { list-style: none; padding: 0; margin: 8px 0 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 14px; }
+.sheet-skills li { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.sheet-skills li.secure { font-weight: 700; }
+.sheet-icon { font-size: 22px; width: 28px; text-align: center; }
+.tag { background: var(--yellow); border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 800; }
+.sheet-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.small-btn.soon { opacity: .6; }
+@media (prefers-reduced-motion: reduce) {
+  .waves, .boat, .whale, .bob-slow, .sway, .surf, .map-creature, .map-buddy text { animation: none; }
+}
+
+/* Phones */
+@media (max-width: 600px) {
+  .home-header { flex-wrap: nowrap; margin-bottom: 12px; }
+  .home-header h1 { font-size: 24px; margin: 0; }
+  .home-header .hello .muted { font-size: 14px; }
+  .buddy-big { font-size: 44px; }
+  .stats { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .week-goal .small { display: none; }
+  .hero-card { padding: 14px 16px; gap: 10px; border-radius: 22px; }
+  .hero-emoji { font-size: 38px; }
+  .hero-text { font-size: 15px; }
+  .hero-text strong { font-size: 20px; }
+  .hero-go { font-size: 28px; }
+  .map-wrap { border-radius: 26px; margin-left: -6px; margin-right: -6px; }
+  .games { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .game-card { padding: 10px 6px; font-size: 14px; }
+  .game-emoji { font-size: 30px; }
+  .island-sheet { padding: 18px 18px 26px; }
+  .sheet-actions .big-btn { width: 100%; }
+}
+
+/* Help me */
+.help-btn { background: #fff4e5; border: 2px solid var(--orange); color: #b35c00; border-radius: 999px; padding: 8px 18px; font-size: 16px; font-weight: 800; }
+.help-panel { max-width: 640px; }
+.help-head { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; padding-right: 40px; }
+.help-buddy { font-size: 52px; animation: bob 2s ease-in-out infinite; }
+.help-thinking { font-size: 22px; font-weight: 800; text-align: center; margin: 30px 0; }
+.dots span { animation: shimmer 1s infinite; }
+.dots span:nth-child(2) { animation-delay: .2s; }
+.dots span:nth-child(3) { animation-delay: .4s; }
+.help-steps { list-style: none; padding: 0; margin: 6px 0 16px; display: flex; flex-direction: column; gap: 10px; }
+.help-steps li { display: flex; gap: 12px; align-items: flex-start; background: #f4f8ff; border-radius: 18px; padding: 12px 14px; animation: pop .3s ease-out; opacity: .75; }
+.help-steps li.current { opacity: 1; background: #eaf3ff; box-shadow: inset 0 0 0 2px var(--blue); }
+.help-steps li > div { flex: 1; }
+.help-steps p { margin: 0; font-size: 18px; }
+.step-num { background: var(--blue); color: #fff; border-radius: 50%; min-width: 30px; height: 30px; display: grid; place-items: center; font-weight: 800; }
+.step-show { margin-top: 6px; font-size: 24px; font-weight: 800; color: var(--blue-dark); }
+.icon-btn.small { padding: 4px 8px; font-size: 16px; }
+.help-tip { background: #fff8d9; border-radius: 16px; padding: 10px 14px; font-weight: 700; }
+a.small-btn { text-decoration: none; color: var(--ink); }
+.star-count { white-space: nowrap; }

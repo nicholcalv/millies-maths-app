@@ -10,7 +10,12 @@ import { useData } from './state/store'
 export default function App() {
   const data = useData()
   const [route, setRoute] = useState<Route | 'home'>('home')
+  const [island, setIsland] = useState<string | undefined>()
   const home = () => setRoute('home')
+  const go = (r: Route, isl?: string) => {
+    setIsland(isl)
+    setRoute(r)
+  }
 
   if (!data.profile) return <Onboarding />
 
@@ -20,12 +25,12 @@ export default function App() {
     case 'mission2':
       return <Placement key="m2" mission={2} onExit={home} />
     case 'session':
-      return <Session onExit={home} />
+      return <Session key={island ?? 'all'} island={island} onExit={home} />
     case 'factdash':
       return <FactDash onExit={home} />
     case 'parent':
       return <Parent onExit={home} />
     default:
-      return <Home go={setRoute} />
+      return <Home go={go} />
   }
 }

@@ -3,6 +3,7 @@ import { ISLANDS, SKILLS, SKILL_BY_ID } from '../curriculum/skills'
 import { frontier, stateOf, today } from '../engine/mastery'
 import { companionOf, creatureFor, sessionsThisWeek, update, useData } from '../state/store'
 import { Confetti } from '../ui/Confetti'
+import { IslandMap } from './IslandMap'
 
 export type Route = 'session' | 'mission1' | 'mission2' | 'factdash' | 'parent'
 
@@ -17,7 +18,7 @@ const CHEST_TREATS = [
   'Joke: What’s a maths teacher’s favourite place? Times Square! 🗽',
 ]
 
-export function Home({ go }: { go: (r: Route) => void }) {
+export function Home({ go }: { go: (r: Route, island?: string) => void }) {
   const data = useData()
   const buddy = companionOf(data)
   const week = sessionsThisWeek(data).length
@@ -26,6 +27,10 @@ export function Home({ go }: { go: (r: Route) => void }) {
   const playedToday = data.sessions.some((s) => s.day === today())
   const chestReady = playedToday && data.chestDay !== today()
   const [treat, setTreat] = useState<{ stars: number; text: string } | null>(null)
+  const [openIsland, setOpenIsland] = useState<string | null>(null)
+  const ready = frontier(data.progress, SKILLS.length)
+  const buddyIsland = focus ? SKILL_BY_ID[focus].island : 'strategies'
+  const placed = data.missions.numberDone && data.missions.factsDone
 
   const openChest = () => {
     const stars = 3 + Math.floor(Math.random() * 8)
@@ -70,43 +75,71 @@ export function Home({ go }: { go: (r: Route) => void }) {
         <span className="hero-go">➜</span>
       </button>
 
-      {(chestReady || treat) && (
+      {treat && (
         <div className="chest">
-          {treat ? (
-            <p>🎁 You found ⭐ {treat.stars} stars! {treat.text}</p>
-          ) : (
-            <button type="button" className="chest-btn" onClick={openChest}>🎁 Open today's mystery chest</button>
-          )}
+          <p>🎁 You found ⭐ {treat.stars} stars! {treat.text}</p>
         </div>
       )}
 
-      <h2 className="section-title">Your islands</h2>
-      <div className="islands">
-        {ISLANDS.map((isl) => {
-          const skills = SKILLS.filter((s) => s.island === isl.id)
-          const secure = skills.filter((s) => stateOf(data.progress, s.id).status === 'secure')
-          const pct = Math.round((secure.length / skills.length) * 100)
-          return (
-            <div key={isl.id} className={`island island-${isl.id}`}>
+      <IslandMap
+        progress={data.progress}
+        buddy={buddy.emoji}
+        buddyIsland={buddyIsland}
+        chestReady={chestReady && !treat}
+        onIsland={setOpenIsland}
+        onChest={openChest}
+      />
+      {chestReady && !treat && <p className="map-tip muted">🎁 A mystery chest washed up on Strategy Shores. Tap it!</p>}
+
+      {openIsland && (() => {
+        const isl = ISLANDS.find((i) => i.id === openIsland)!
+        const skills = SKILLS.filter((s) => s.island === isl.id)
+        const secure = skills.filter((s) => stateOf(data.progress, s.id).status === 'secure')
+        const next = ready.find((id) => SKILL_BY_ID[id].island === isl.id)
+        return (
+          <div className="sheet-backdrop" onClick={() => setOpenIsland(null)}>
+            <div className={`island-sheet island-${isl.id}`} role="dialog" aria-label={isl.name} onClick={(e) => e.stopPropagation()}>
+              <button type="button" className="sheet-close" aria-label="Close" onClick={() => setOpenIsland(null)}>✕</button>
               <div className="island-head">
                 <span className="island-emoji">{isl.emoji}</span>
                 <div>
-                  <strong>{isl.name}</strong>
-                  <div className="muted small">{isl.blurb}</div>
+                  <strong className="sheet-title">{isl.name}</strong>
+                  <div className="muted">{isl.blurb}</div>
                 </div>
               </div>
-              <div className="island-bar"><div style={{ width: `${pct}%` }} /></div>
-              <div className="creatures">
-                {skills.map((s) => (
-                  <span key={s.id} title={s.kidTitle} className={stateOf(data.progress, s.id).status === 'secure' ? 'creature' : 'egg'}>
-                    {stateOf(data.progress, s.id).status === 'secure' ? creatureFor(s.id) : '🥚'}
-                  </span>
-                ))}
+              <div className="island-bar"><div style={{ width: `${Math.round((secure.length / skills.length) * 100)}%` }} /></div>
+              <p className="muted small">{secure.length} of {skills.length} creatures found</p>
+              <ul className="sheet-skills">
+                {skills.map((s) => {
+                  const st = stateOf(data.progress, s.id).status
+                  return (
+                    <li key={s.id} className={st}>
+                      <span className="sheet-icon">{st === 'secure' ? creatureFor(s.id) : '🥚'}</span>
+                      <span>{s.kidTitle}</span>
+                      {s.id === next && <span className="tag">Next</span>}
+                    </li>
+                  )
+                })}
+              </ul>
+              <div className="sheet-actions">
+                {!placed ? (
+                  <button type="button" className="big-btn" onClick={() => go(main.route)}>{main.emoji} Start {main.title.split(':')[0]} first</button>
+                ) : next ? (
+                  <button type="button" className="big-btn" onClick={() => go('session', isl.id)}>⛵ Explore here</button>
+                ) : secure.length === skills.length ? (
+                  <button type="button" className="big-btn" onClick={() => go('session', isl.id)}>🔁 Keep it sharp</button>
+                ) : (
+                  <p className="muted">The path here opens when you finish skills on other islands. Try {buddyIsland === isl.id ? 'today’s adventure' : ISLANDS.find((i) => i.id === buddyIsland)?.name}!</p>
+                )}
+                {isl.id === 'facts' && (
+                  <button type="button" className="small-btn" onClick={() => go('factdash')}>🏃 Fact Dash (best {data.factDashBest})</button>
+                )}
+                {isl.id === 'money' && <span className="small-btn soon">🍕 Pizza Shop opens soon</span>}
               </div>
             </div>
-          )
-        })}
-      </div>
+          </div>
+        )
+      })()}
 
       <h2 className="section-title">Games</h2>
       <div className="games">

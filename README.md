@@ -45,3 +45,10 @@ Progress syncs through a small Vercel function (`api/sync.ts`) backed by Neon Po
 - **Linking devices:** Grown-ups → Sync between devices → "Turn on sync" on the first device shows a family code. On the second device, enter it (also offered on the welcome screen).
 - **Privacy:** the server stores one JSON copy of progress per family, keyed by a SHA-256 hash of the code. There are no accounts or emails. Anyone with the code can read and change the progress, so keep it private.
 - **Merging:** for each skill the most recently changed version wins; sessions, missions and best scores are combined.
+
+## Help me (AI walkthroughs)
+
+The **🆘 Help me** button on practice questions asks `/api/explain` for a short step-by-step
+walkthrough of that exact question, written by Claude and read aloud. Set `ANTHROPIC_API_KEY`
+in the Vercel project's environment variables to turn it on. Without it, the app uses each
+question's built-in hints instead. Calls are capped at 200 a day (counted in Neon).
