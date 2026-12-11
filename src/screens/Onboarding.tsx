@@ -1,9 +1,38 @@
 import { useState } from 'react'
 import { COMPANIONS, update } from '../state/store'
+import { linkDevice, normaliseCode, useSync } from '../state/sync'
 
 export function Onboarding() {
   const [name, setName] = useState('Millie')
   const [companion, setCompanion] = useState(COMPANIONS[0].id)
+  const [linking, setLinking] = useState(false)
+  const [code, setCode] = useState('')
+  const [error, setError] = useState('')
+  const sync = useSync()
+
+  if (linking) {
+    return (
+      <div className="screen center onboarding">
+        <h1 className="big-title">Link this device 🔗</h1>
+        <p className="lead">Enter the family code from Grown-ups → Sync on the other device.</p>
+        <input className="code-input" value={code} onChange={(e) => setCode(e.target.value)} placeholder="XXXX-XXXX-XXXX-XXXX" autoCapitalize="characters" autoComplete="off" spellCheck={false} />
+        {(error || sync.status === 'error' || sync.status === 'unavailable') && <p className="feedback bad">{error || sync.message}</p>}
+        <button
+          type="button"
+          className="big-btn"
+          disabled={sync.status === 'syncing'}
+          onClick={async () => {
+            if (!normaliseCode(code)) return setError('That code should be 16 letters and numbers.')
+            setError('')
+            await linkDevice(code)
+          }}
+        >
+          {sync.status === 'syncing' ? 'Linking…' : 'Link'}
+        </button>
+        <button type="button" className="text-btn" onClick={() => setLinking(false)}>Back</button>
+      </div>
+    )
+  }
 
   return (
     <div className="screen center onboarding">
@@ -33,6 +62,7 @@ export function Onboarding() {
       >
         Let's go! ➜
       </button>
+      <button type="button" className="text-btn" onClick={() => setLinking(true)}>Already playing on another device? Link it</button>
     </div>
   )
 }

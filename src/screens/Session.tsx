@@ -40,7 +40,7 @@ export function Session({ onExit }: { onExit: () => void }) {
     update((d) => ({
       ...d,
       stars: d.stars + 5 + newSecure.length * 10,
-      sessions: [...d.sessions, { day: today(), minutes, correct: finalScore.correct, total: finalScore.total, focusSkill: focus }],
+      sessions: [...d.sessions, { day: today(), minutes, correct: finalScore.correct, total: finalScore.total, focusSkill: focus, at: Date.now() }],
     }))
     setFinished({ newSecure })
   }
@@ -50,7 +50,7 @@ export function Session({ onExit }: { onExit: () => void }) {
     update((d) => ({
       ...d,
       stars: d.stars + (correct ? 1 : 0),
-      progress: { ...d.progress, [q.skillId]: recordAttempt(stateOf(d.progress, q.skillId), { correct, day: today(), ms }, item.isReview) },
+      progress: { ...d.progress, [q.skillId]: recordAttempt(stateOf(d.progress, q.skillId), { correct, day: today(), ms, at: Date.now() }, item.isReview) },
     }))
     const nextScore = { correct: score.correct + (correct ? 1 : 0), total: score.total + 1 }
     setScore(nextScore)

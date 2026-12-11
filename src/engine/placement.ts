@@ -73,14 +73,14 @@ export function answerPlacement(prev: PlacementState, id: string, correct: boole
 }
 
 /** Turns placement results into starting progress. */
-export function applyPlacement(progress: Progress, s: PlacementState, day: string): Progress {
+export function applyPlacement(progress: Progress, s: PlacementState, day: string, now = Date.now()): Progress {
   const out: Progress = { ...progress }
   for (const id of s.pool) {
     const passed = s.verdicts[id] === 'pass' || s.inferred.includes(id)
     if (passed) {
-      out[id] = { ...emptyState(), status: 'secure', placed: true, nextReview: addDays(day, s.verdicts[id] === 'pass' ? 2 : 4) }
+      out[id] = { ...emptyState(), status: 'secure', placed: true, updatedAt: now, nextReview: addDays(day, s.verdicts[id] === 'pass' ? 2 : 4) }
     } else if (s.verdicts[id] === 'fail') {
-      out[id] = { ...emptyState(), status: 'learning' }
+      out[id] = { ...emptyState(), status: 'learning', updatedAt: now }
     }
   }
   return out

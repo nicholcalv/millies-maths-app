@@ -52,7 +52,7 @@ export function FactDash({ onExit }: { onExit: () => void }) {
 
   const record = (question: Question, correct: boolean) => {
     const ms = performance.now() - askedAt.current
-    update((d) => ({ ...d, progress: { ...d.progress, [question.skillId]: recordAttempt(stateOf(d.progress, question.skillId), { correct, day: today(), ms }, false) } }))
+    update((d) => ({ ...d, progress: { ...d.progress, [question.skillId]: recordAttempt(stateOf(d.progress, question.skillId), { correct, day: today(), ms, at: Date.now() }, false) } }))
   }
 
   const crash = useCallback((question: Question) => {

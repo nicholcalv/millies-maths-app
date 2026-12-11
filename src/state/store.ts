@@ -13,6 +13,8 @@ export interface SessionLog {
   correct: number
   total: number
   focusSkill: string | null
+  /** Epoch ms when it finished; identifies the session when merging devices. */
+  at?: number
 }
 
 export interface Settings {
@@ -32,6 +34,8 @@ export interface AppData {
   factDashBest: number
   chestDay: string | null
   settings: Settings
+  /** Epoch ms when settings last changed, for merging between devices. */
+  settingsAt?: number
 }
 
 const KEY = 'millies-maths:v1'
@@ -68,8 +72,22 @@ export function getData(): AppData {
   return data
 }
 
+const changeHooks = new Set<() => void>()
+
+/** Called after every local change (used to schedule a sync). */
+export function onLocalChange(fn: () => void): () => void {
+  changeHooks.add(fn)
+  return () => changeHooks.delete(fn)
+}
+
 export function update(fn: (d: AppData) => AppData): void {
-  data = fn(data)
+  replaceData(fn(data))
+  changeHooks.forEach((h) => h())
+}
+
+/** Replaces data without counting as a local change (used when sync brings data in). */
+export function replaceData(next: AppData): void {
+  data = next
   try {
     localStorage.setItem(KEY, JSON.stringify(data))
   } catch {

@@ -36,3 +36,12 @@ On the iPad, open the deployed site in Safari, then Share → Add to Home Screen
 ## Not yet built
 
 Supabase sync between devices, Measurement/Space/Statistics/Probability strands, Level 5 content, Pizza Shop and the other mini-games, AI-themed word problems, the printable term report.
+
+## Sync between devices (Neon)
+
+Progress syncs through a small Vercel function (`api/sync.ts`) backed by Neon Postgres.
+
+- **Setup:** in Vercel, open the project → Storage → Create Database → Neon, and connect it to the project. That adds `DATABASE_URL` automatically. Redeploy once. The table is created on first use.
+- **Linking devices:** Grown-ups → Sync between devices → "Turn on sync" on the first device shows a family code. On the second device, enter it (also offered on the welcome screen).
+- **Privacy:** the server stores one JSON copy of progress per family, keyed by a SHA-256 hash of the code. There are no accounts or emails. Anyone with the code can read and change the progress, so keep it private.
+- **Merging:** for each skill the most recently changed version wins; sessions, missions and best scores are combined.

@@ -7,6 +7,8 @@ export interface Attempt {
   /** Local date, YYYY-MM-DD. */
   day: string
   ms: number
+  /** When it happened (epoch ms). Used to merge progress from two devices. */
+  at?: number
 }
 
 export interface SkillState {
@@ -18,6 +20,8 @@ export interface SkillState {
   nextReview: string | null
   /** True when the skill was marked secure by placement rather than practice. */
   placed?: boolean
+  /** Epoch ms of the last change, for merging between devices. */
+  updatedAt?: number
 }
 
 /** Days until the next review after each successful review. */
@@ -55,7 +59,7 @@ export function meetsMastery(attempts: Attempt[]): boolean {
 /** Records an answer and returns the new state. Pure function. */
 export function recordAttempt(prev: SkillState, attempt: Attempt, isReview: boolean): SkillState {
   const attempts = [...prev.attempts, attempt].slice(-KEEP_ATTEMPTS)
-  const s: SkillState = { ...prev, attempts }
+  const s: SkillState = { ...prev, attempts, updatedAt: attempt.at ?? prev.updatedAt }
 
   if (prev.status === 'secure') {
     // Skills marked secure by placement are still being checked, so any miss counts.

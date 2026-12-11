@@ -222,3 +222,8 @@ button:disabled { cursor: default; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
   .obstacle { animation-duration: inherit !important; }
 }
+
+/* Sync */
+.family-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 28px; font-weight: 800; letter-spacing: 2px; background: #f3f7ff; border-radius: 14px; padding: 10px 16px; display: inline-block; margin: 4px 0; user-select: all; }
+.code-input { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 22px; padding: 10px 14px; border-radius: 12px; border: 3px solid #cfe0f7; width: min(100%, 360px); text-transform: uppercase; }
+.warn { color: #9a5b00; }

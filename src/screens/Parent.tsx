@@ -3,6 +3,8 @@ import { SKILLS } from '../curriculum/skills'
 import { frontier, stateOf, stuckSkills, type SkillStatus } from '../engine/mastery'
 import { resetAll, sessionsThisWeek, update, useData, type AppData } from '../state/store'
 import { NumberPad } from '../ui/Inputs'
+import { SyncPanel } from './SyncPanel'
+import { stopSync } from '../state/sync'
 
 const STATUS_LABEL: Record<SkillStatus, string> = { secure: 'Secure', learning: 'Learning', shaky: 'Shaky', new: 'Not started' }
 
@@ -34,7 +36,7 @@ function PinGate({ data, onOk }: { data: AppData; onOk: () => void }) {
         setPin('')
         return setError("Those didn't match. Start again.")
       }
-      update((d) => ({ ...d, settings: { ...d.settings, pin } }))
+      update((d) => ({ ...d, settings: { ...d.settings, pin }, settingsAt: Date.now() }))
       return onOk()
     }
     if (pin === data.settings.pin) onOk()
@@ -76,7 +78,7 @@ export function Parent({ onExit }: { onExit: () => void }) {
   const working = frontier(data.progress, 3)
 
   const levels = [2, 3, 4] as const
-  const set = (patch: Partial<AppData['settings']>) => update((d) => ({ ...d, settings: { ...d.settings, ...patch } }))
+  const set = (patch: Partial<AppData['settings']>) => update((d) => ({ ...d, settings: { ...d.settings, ...patch }, settingsAt: Date.now() }))
 
   const exportData = () => {
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
@@ -151,6 +153,8 @@ export function Parent({ onExit }: { onExit: () => void }) {
         ))}
       </section>
 
+      <SyncPanel />
+
       <section className="panel">
         <h2>Settings</h2>
         <label className="setting">
@@ -172,7 +176,7 @@ export function Parent({ onExit }: { onExit: () => void }) {
           <button type="button" className="small-btn" onClick={exportData}>Download progress backup</button>
           <button type="button" className="small-btn" onClick={() => set({ pin: null })}>Change PIN</button>
           {confirmReset ? (
-            <button type="button" className="small-btn danger" onClick={() => { resetAll(); onExit() }}>Yes, erase everything</button>
+            <button type="button" className="small-btn danger" onClick={() => { stopSync(); resetAll(); onExit() }}>Yes, erase everything</button>
           ) : (
             <button type="button" className="small-btn danger" onClick={() => setConfirmReset(true)}>Reset all progress…</button>
           )}
