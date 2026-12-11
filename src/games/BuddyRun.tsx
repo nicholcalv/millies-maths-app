@@ -8,6 +8,8 @@ import { recordFact, speedPool } from '../engine/tables'
 import type { Question } from '../engine/types'
 import { companionOf, getData, update, useData } from '../state/store'
 import { Confetti } from '../ui/Confetti'
+import { festiveNow } from '../ui/festive'
+import { SantaHatShape } from '../ui/SantaHat'
 import { NumberPad } from '../ui/Inputs'
 import { ConfettiSweep, SadCows } from '../ui/Reactions'
 
@@ -27,6 +29,14 @@ const JUMP_V = -900
 const START_SPEED = 300
 const MAX_SPEED = 720
 const SHIELD_MS = 1800
+const XMAS_OBSTACLES = [
+  { emoji: '🎁', w: 36, h: 36 },
+  { emoji: '⛄', w: 36, h: 46 },
+  { emoji: '🎄', w: 38, h: 48 },
+  { emoji: '🦀', w: 38, h: 30 },
+  { emoji: '🪨', w: 40, h: 34 },
+]
+const obstacleSet = () => (festiveNow() ? XMAS_OBSTACLES : OBSTACLES)
 const OBSTACLES = [
   { emoji: '🌵', w: 34, h: 46 },
   { emoji: '🪨', w: 40, h: 34 },
@@ -102,6 +112,8 @@ export function BuddyRun({ onExit }: { onExit: () => void }) {
   const asked = useRef(0)
   const askCount = useRef(0)
   const [bestBefore, setBestBefore] = useState(() => getData().runnerBest ?? 0)
+  const xmas = festiveNow()
+  const OBS = xmas ? XMAS_OBSTACLES : OBSTACLES
   const best = phase === 'over' ? bestBefore : data.runnerBest ?? 0
 
   const setP = (p: Phase) => {
@@ -140,7 +152,7 @@ export function BuddyRun({ onExit }: { onExit: () => void }) {
       if (now > w.shieldUntil) {
         const py = GROUND + w.y
         for (const o of w.obstacles) {
-          const k = OBSTACLES[o.kind]
+          const k = obstacleSet()[o.kind]
           const overlapX = o.x + 8 < PLAYER_X + PLAYER_SIZE - 12 && o.x + k.w - 8 > PLAYER_X + 10
           const overlapY = py > GROUND - k.h + 10
           if (overlapX && overlapY) {
@@ -231,7 +243,7 @@ export function BuddyRun({ onExit }: { onExit: () => void }) {
       })}
       {[0, 1, 2, 3].map((i) => {
         const x = ((((i * 260 - w.dist * 0.4) % 1040) + 1040) % 1040) - 120
-        return <text key={i} x={x} y={GROUND + 4} fontSize="56" opacity=".35">🌴</text>
+        return <text key={i} x={x} y={GROUND + 4} fontSize="56" opacity=".35">{xmas ? '🎄' : '🌴'}</text>
       })}
       <rect y={GROUND + 8} width={W} height={H - GROUND} fill="#f6e3a8" />
       <rect y={GROUND + 6} width={W} height="6" fill="#e2c87d" />
@@ -240,13 +252,14 @@ export function BuddyRun({ onExit }: { onExit: () => void }) {
         return <rect key={i} x={x} y={GROUND + 24 + (i % 3) * 8} width="14" height="3" rx="1.5" fill="#d8bd6e" />
       })}
       {w.obstacles.map((o) => {
-        const k = OBSTACLES[o.kind]
+        const k = OBS[o.kind]
         return <text key={o.id} x={o.x} y={GROUND + 8} fontSize={k.h + 6}>{k.emoji}</text>
       })}
       <g transform={`translate(${PLAYER_X} ${GROUND + w.y + 8})`} className={shielded ? 'blink' : ''}>
         <ellipse cx={PLAYER_SIZE / 2} cy="2" rx={18 + w.y / 12} ry="4" fill="#000" opacity=".15" />
         <g transform={`translate(${PLAYER_SIZE} 0) scale(-1 1)`}>
           <text fontSize={PLAYER_SIZE} y="-2" className={w.y === 0 && phase === 'run' ? 'run-bob' : ''}>{buddy.emoji}</text>
+          {xmas && <SantaHatShape x={22} y={-36} s={0.8} />}
         </g>
         {shielded && <circle cx={PLAYER_SIZE / 2} cy={-PLAYER_SIZE / 2} r={PLAYER_SIZE * 0.7} fill="none" stroke="#4d96ff" strokeWidth="3" opacity=".6" />}
       </g>

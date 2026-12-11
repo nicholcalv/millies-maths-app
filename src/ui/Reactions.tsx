@@ -1,6 +1,6 @@
+import { festiveNow, PARTY_COLOURS, XMAS_COLOURS } from './festive'
 import { useState } from 'react'
 
-const COLOURS = ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#c77dff', '#ff9f1c']
 
 /** A burst of confetti that sweeps across the whole screen from the left. */
 export function ConfettiSweep({ count = 70 }: { count?: number }) {
@@ -10,7 +10,7 @@ export function ConfettiSweep({ count = 70 }: { count?: number }) {
       rise: -60 + Math.random() * 120,
       delay: Math.random() * 0.35,
       duration: 1.1 + Math.random() * 0.8,
-      colour: COLOURS[i % COLOURS.length],
+      colour: (festiveNow() ? XMAS_COLOURS : PARTY_COLOURS)[i % 6],
       size: 8 + Math.random() * 9,
       round: Math.random() < 0.3,
     })),

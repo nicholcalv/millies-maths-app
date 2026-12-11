@@ -270,6 +270,14 @@ export function Parent({ onExit }: { onExit: () => void }) {
           <input type="checkbox" checked={data.settings.readAloud} onChange={(e) => set({ readAloud: e.target.checked })} />
         </label>
         <label className="setting">
+          <span>Christmas theme</span>
+          <select value={data.settings.seasonal ?? 'auto'} onChange={(e) => set({ seasonal: e.target.value as 'auto' | 'on' | 'off' })}>
+            <option value="auto">Auto (December to 6 January)</option>
+            <option value="on">Always on</option>
+            <option value="off">Off</option>
+          </select>
+        </label>
+        <label className="setting">
           <span>Timer in Fact Dash (off = relaxed mode)</span>
           <input type="checkbox" checked={data.settings.timedGames} onChange={(e) => set({ timedGames: e.target.checked })} />
         </label>

@@ -32,6 +32,8 @@ export interface Settings {
   readAloud: boolean
   timedGames: boolean
   pin: string | null
+  /** Christmas theme: auto (December to 6 January), on or off. */
+  seasonal?: 'auto' | 'on' | 'off'
 }
 
 export interface AppData {

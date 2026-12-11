@@ -2,6 +2,7 @@ import { useSyncExternalStore, type ReactNode } from 'react'
 import { ISLANDS, SKILLS } from '../curriculum/skills'
 import { stateOf, type Progress } from '../engine/mastery'
 import { creatureFor } from '../state/store'
+import { SantaHatShape } from '../ui/SantaHat'
 
 /** Where each island sits on the 1000 x 680 map, and its shape. */
 const PLACES: Record<string, { x: number; y: number; rx: number; ry: number; seed: number; land: string; shore: string }> = {
@@ -182,6 +183,24 @@ const SCENERY: Record<string, ReactNode> = {
   ),
 }
 
+/** Christmas extras: a tree, presents and lights on each island. */
+const FESTIVE: Record<string, ReactNode> = {
+  facts: <g><text x="250" y="140" fontSize="30">🎄</text><text x="140" y="250" fontSize="20">🎁</text></g>,
+  'place-value': <g><text x="855" y="140" fontSize="22">⛄</text><text x="690" y="245" fontSize="20">🎁</text></g>,
+  strategies: (
+    <g>
+      <text x="455" y="425" fontSize="34">🎄</text>
+      <text x="545" y="425" fontSize="20">🎁</text>
+      <path d="M420 330 Q 500 360 585 322" stroke="#2a9d58" strokeWidth="2" fill="none" />
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+        <circle key={i} cx={430 + i * 24} cy={336 + Math.sin(i / 1.2) * 8 + (i > 3 ? -4 : 4)} r="4" fill={['#e63946', '#ffd93d', '#4d96ff'][i % 3]} className="twinkle" style={{ animationDelay: `${i * 0.2}s` }} />
+      ))}
+    </g>
+  ),
+  fractions: <g><text x="270" y="505" fontSize="34">🎄</text><text x="120" y="560" fontSize="20">🎁</text></g>,
+  money: <g><text x="840" y="575" fontSize="20">🎁</text><text x="700" y="470" fontSize="22">🎅</text></g>,
+}
+
 /** Spots on each island where a creature lives once its skill is secure. */
 function creatureSpots(id: string, n: number): [number, number][] {
   const p = PLACES[id]
@@ -191,13 +210,14 @@ function creatureSpots(id: string, n: number): [number, number][] {
   })
 }
 
-export function IslandMap({ progress, buddy, buddyIsland, chestReady, onIsland, onChest }: {
+export function IslandMap({ progress, buddy, buddyIsland, chestReady, onIsland, onChest, festive = false }: {
   progress: Progress
   buddy: string
   buddyIsland: string
   chestReady: boolean
   onIsland: (id: string) => void
   onChest: () => void
+  festive?: boolean
 }) {
   const L = useNarrow() ? TALL : WIDE
   const shift = (id: string) => ({ dx: L.at[id].x - PLACES[id].x, dy: L.at[id].y - PLACES[id].y })
@@ -227,8 +247,13 @@ export function IslandMap({ progress, buddy, buddyIsland, chestReady, onIsland, 
         })}
 
         {/* Sea life and a passing boat */}
-        <g className="whale"><text x={L.extras.whale[0]} y={L.extras.whale[1]} fontSize="38">🐋</text></g>
-        <g transform={`translate(0 ${L.extras.boatY})`}><g className="boat"><text x="0" y="0" fontSize="34">⛵</text></g></g>
+        <g className="whale"><text x={L.extras.whale[0]} y={L.extras.whale[1]} fontSize="38">🐋</text>{festive && <SantaHatShape x={L.extras.whale[0] + 22} y={L.extras.whale[1] - 28} s={0.55} />}</g>
+        {festive && (
+          <g className="sleigh" pointerEvents="none">
+            <text x="0" y="0" fontSize="30">🦌🦌🛷</text>
+          </g>
+        )}
+        <g transform={`translate(0 ${L.extras.boatY})`}><g className="boat"><text x="0" y="0" fontSize="34">⛵</text>{festive && <SantaHatShape x={14} y={-30} s={0.45} />}</g></g>
         <text x={L.extras.turtle[0]} y={L.extras.turtle[1]} fontSize="30" className="bob-slow">🐢</text>
         <text x={L.extras.fish[0]} y={L.extras.fish[1]} fontSize="26" className="bob-slow">🐠</text>
 
@@ -254,6 +279,7 @@ export function IslandMap({ progress, buddy, buddyIsland, chestReady, onIsland, 
               <path d={blobPath(p.x, p.y + 6, p.rx, p.ry, p.seed)} fill={p.shore} />
               <path d={blobPath(p.x, p.y, p.rx * 0.84, p.ry * 0.8, p.seed)} fill={p.land} />
               {SCENERY[isl.id]}
+              {festive && FESTIVE[isl.id]}
               {skills.map((s, i) => {
                 const [x, y] = spots[i]
                 const ok = stateOf(progress, s.id).status === 'secure'
@@ -287,6 +313,7 @@ export function IslandMap({ progress, buddy, buddyIsland, chestReady, onIsland, 
         <g transform={`translate(${bp.x - bp.rx * 0.45} ${bp.y - 18})`} className="map-buddy" pointerEvents="none">
           <ellipse cx="0" cy="22" rx="20" ry="6" fill="#000" opacity=".15" />
           <text textAnchor="middle" fontSize="44" y="16">{buddy}</text>
+          {festive && <SantaHatShape x={4} y={-14} s={0.75} />}
           <text textAnchor="middle" fontSize="18" y="-30">📍</text>
         </g>
       </svg>

@@ -36,3 +36,14 @@ describe('dashboard numbers', () => {
     expect(mergeData(a, b).helpLog?.map((h) => h.at)).toEqual([1, 2])
   })
 })
+
+import { festiveFrom } from '../ui/festive'
+describe('Christmas theme', () => {
+  it('switches on automatically from December to 6 January', () => {
+    expect(festiveFrom('auto', new Date(2026, 11, 11))).toBe(true)
+    expect(festiveFrom('auto', new Date(2027, 0, 6))).toBe(true)
+    expect(festiveFrom('auto', new Date(2027, 0, 7))).toBe(false)
+    expect(festiveFrom('off', new Date(2026, 11, 25))).toBe(false)
+    expect(festiveFrom('on', new Date(2027, 5, 1))).toBe(true)
+  })
+})

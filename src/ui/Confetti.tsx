@@ -1,6 +1,6 @@
+import { festiveNow, PARTY_COLOURS, XMAS_COLOURS } from './festive'
 import { useState } from 'react'
 
-const COLOURS = ['#ff6b6b', '#ffd93d', '#6bcB77', '#4d96ff', '#c77dff', '#ff9f1c']
 
 export function Confetti({ count = 80 }: { count?: number }) {
   const [bits] = useState(
@@ -9,7 +9,7 @@ export function Confetti({ count = 80 }: { count?: number }) {
         left: Math.random() * 100,
         delay: Math.random() * 0.6,
         duration: 1.8 + Math.random() * 1.4,
-        colour: COLOURS[i % COLOURS.length],
+        colour: (festiveNow() ? XMAS_COLOURS : PARTY_COLOURS)[i % 6],
         rotate: Math.random() * 360,
         size: 8 + Math.random() * 8,
       })),

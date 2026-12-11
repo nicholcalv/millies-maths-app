@@ -4,6 +4,8 @@ import { frontier, stateOf, today } from '../engine/mastery'
 import { companionOf, creatureFor, sessionsThisWeek, update, useData } from '../state/store'
 import { Confetti } from '../ui/Confetti'
 import { IslandMap } from './IslandMap'
+import { useFestive } from '../ui/festive'
+import { SantaHat } from '../ui/SantaHat'
 import { allFacts, knownCount } from '../engine/tables'
 
 export type Route = 'session' | 'mission1' | 'mission2' | 'factdash' | 'runner' | 'tables' | 'parent'
@@ -21,6 +23,7 @@ const CHEST_TREATS = [
 
 export function Home({ go }: { go: (r: Route, island?: string) => void }) {
   const data = useData()
+  const festive = useFestive()
   const buddy = companionOf(data)
   const week = sessionsThisWeek(data).length
   const goal = data.settings.weeklyGoal
@@ -50,10 +53,10 @@ export function Home({ go }: { go: (r: Route, island?: string) => void }) {
       {treat && <Confetti count={60} />}
       <header className="home-header">
         <div className="hello">
-          <span className="buddy-big">{buddy.emoji}</span>
+          <span className="buddy-big">{buddy.emoji}{festive && <SantaHat />}</span>
           <div>
-            <h1>Hi {data.profile?.name}!</h1>
-            <p className="muted">{buddy.name} is ready to explore.</p>
+            <h1>{festive ? `Merry Christmas, ${data.profile?.name}! 🎄` : `Hi ${data.profile?.name}!`}</h1>
+            <p className="muted">{festive ? `${buddy.name} has a Santa hat on and is ready to explore.` : `${buddy.name} is ready to explore.`}</p>
           </div>
         </div>
         <div className="stats">
@@ -98,8 +101,9 @@ export function Home({ go }: { go: (r: Route, island?: string) => void }) {
         chestReady={chestReady && !treat}
         onIsland={setOpenIsland}
         onChest={openChest}
+        festive={festive}
       />
-      {chestReady && !treat && <p className="map-tip muted">🎁 A mystery chest washed up on Strategy Shores. Tap it!</p>}
+      {chestReady && !treat && <p className="map-tip muted">🎁 {festive ? 'A Christmas present washed up on Strategy Shores. Tap it!' : 'A mystery chest washed up on Strategy Shores. Tap it!'}</p>}
 
       {openIsland && (() => {
         const isl = ISLANDS.find((i) => i.id === openIsland)!

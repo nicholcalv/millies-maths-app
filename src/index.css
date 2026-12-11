@@ -447,3 +447,24 @@ details[open].panel summary::before { content: '▾ '; }
 .runner-ask { text-align: center; }
 .runner-ask .pad-wrap { margin: 0 auto; }
 @media (min-width: 900px) { .jump-btn { display: none; } }
+
+/* Christmas theme */
+.buddy-big { position: relative; }
+.santa-hat-svg { position: absolute; width: .5em; left: .42em; top: .02em; transform: rotate(14deg); pointer-events: none; }
+body.xmas { background: linear-gradient(180deg, #d4f1ff 0%, #eef9ff 40%, #fff3e3 100%); background-attachment: fixed; }
+body.xmas::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .55;
+  background-image: radial-gradient(circle, #fff 1.6px, transparent 2px), radial-gradient(circle, #fff 1.2px, transparent 1.6px);
+  background-size: 90px 90px, 140px 140px; background-position: 0 0, 40px 60px; animation: snow 14s linear infinite; }
+@keyframes snow { to { background-position: 30px 900px, 100px 1400px; } }
+body.xmas #root { position: relative; z-index: 1; }
+body.xmas .hero-card { background: linear-gradient(120deg, #e63946, #c0392b); box-shadow: 0 8px 0 #8f2430; }
+body.xmas .tt-card { background: linear-gradient(120deg, #2a9d58, #1f7a44); box-shadow: 0 6px 0 #165c33; }
+body.xmas .home-header h1 { color: #b8242f; }
+body.xmas .big-btn { background: #e63946; box-shadow: 0 6px 0 #8f2430; }
+body.xmas .section-title::after { content: ' 🎄'; }
+body.xmas .map-wrap { box-shadow: 0 8px 0 #2b86c0, 0 0 0 6px #fff, 0 0 0 10px #e63946, 0 16px 40px rgba(31,42,68,.15); }
+.sleigh { animation: sleigh 26s linear infinite; }
+@keyframes sleigh { 0% { transform: translate(1080px, 70px); } 100% { transform: translate(-260px, 20px); } }
+.twinkle { animation: shimmer .9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { body.xmas::before, .sleigh, .twinkle { animation: none; } }
+@media (max-width: 600px) { .home-header .hello h1 { font-size: 22px; } }

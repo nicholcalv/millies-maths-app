@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useFestive } from './ui/festive'
 import { FactDash } from './games/FactDash'
 import { TimesTables } from './games/TimesTables'
 import { BuddyRun } from './games/BuddyRun'
@@ -11,6 +12,10 @@ import { useData } from './state/store'
 
 export default function App() {
   const data = useData()
+  const festive = useFestive()
+  useEffect(() => {
+    document.body.classList.toggle('xmas', festive)
+  }, [festive])
   const [route, setRoute] = useState<Route | 'home'>('home')
   const [island, setIsland] = useState<string | undefined>()
   const home = () => setRoute('home')
