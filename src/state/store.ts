@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { SKILLS } from '../curriculum/skills'
 import type { Progress } from '../engine/mastery'
+import type { TablesProgress } from '../engine/tables'
 
 /*
  * All app data lives on the device in localStorage for now. Everything goes
@@ -17,6 +18,15 @@ export interface SessionLog {
   at?: number
 }
 
+/** One tap of Help me. */
+export interface HelpLog {
+  at: number
+  day: string
+  skillId: string
+  /** True when the AI walkthrough answered; false when built-in hints were used. */
+  ai: boolean
+}
+
 export interface Settings {
   weeklyGoal: number
   readAloud: boolean
@@ -30,6 +40,12 @@ export interface AppData {
   progress: Progress
   missions: { numberDone: boolean; factsDone: boolean }
   sessions: SessionLog[]
+  /** Help me taps, newest last. Optional because older saves don't have it. */
+  helpLog?: HelpLog[]
+  /** Times tables fact progress. Optional because older saves don't have it. */
+  tables?: TablesProgress
+  /** Best score in the times tables speed round. */
+  tablesBest?: number
   stars: number
   factDashBest: number
   chestDay: string | null
@@ -47,6 +63,7 @@ export function freshData(): AppData {
     progress: {},
     missions: { numberDone: false, factsDone: false },
     sessions: [],
+    helpLog: [],
     stars: 0,
     factDashBest: 0,
     chestDay: null,

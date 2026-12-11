@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { FactDash } from './games/FactDash'
+import { TimesTables } from './games/TimesTables'
 import { Home, type Route } from './screens/Home'
 import { Onboarding } from './screens/Onboarding'
 import { Parent } from './screens/Parent'
@@ -28,6 +29,8 @@ export default function App() {
       return <Session key={island ?? 'all'} island={island} onExit={home} />
     case 'factdash':
       return <FactDash onExit={home} />
+    case 'tables':
+      return <TimesTables onExit={home} />
     case 'parent':
       return <Parent onExit={home} />
     default:

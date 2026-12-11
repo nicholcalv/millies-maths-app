@@ -4,8 +4,9 @@ import { frontier, stateOf, today } from '../engine/mastery'
 import { companionOf, creatureFor, sessionsThisWeek, update, useData } from '../state/store'
 import { Confetti } from '../ui/Confetti'
 import { IslandMap } from './IslandMap'
+import { allFacts, knownCount } from '../engine/tables'
 
-export type Route = 'session' | 'mission1' | 'mission2' | 'factdash' | 'parent'
+export type Route = 'session' | 'mission1' | 'mission2' | 'factdash' | 'tables' | 'parent'
 
 const CHEST_TREATS = [
   'Did you know? A group of flamingos is called a flamboyance. 🦩',
@@ -75,6 +76,15 @@ export function Home({ go }: { go: (r: Route, island?: string) => void }) {
         <span className="hero-go">➜</span>
       </button>
 
+      <button type="button" className="tt-card" onClick={() => go('tables')}>
+        <span className="tt-x">✖️</span>
+        <span className="hero-text">
+          <strong>Times Tables</strong>
+          <span>{knownCount(data.tables ?? {})} of {allFacts().length} facts known</span>
+        </span>
+        <span className="tt-bar"><span style={{ width: `${(knownCount(data.tables ?? {}) / allFacts().length) * 100}%` }} /></span>
+      </button>
+
       {treat && (
         <div className="chest">
           <p>🎁 You found ⭐ {treat.stars} stars! {treat.text}</p>
@@ -130,6 +140,9 @@ export function Home({ go }: { go: (r: Route, island?: string) => void }) {
                   <button type="button" className="big-btn" onClick={() => go('session', isl.id)}>🔁 Keep it sharp</button>
                 ) : (
                   <p className="muted">The path here opens when you finish skills on other islands. Try {buddyIsland === isl.id ? 'today’s adventure' : ISLANDS.find((i) => i.id === buddyIsland)?.name}!</p>
+                )}
+                {isl.id === 'facts' && (
+                  <button type="button" className="small-btn" onClick={() => go('tables')}>✖️ Times Tables</button>
                 )}
                 {isl.id === 'facts' && (
                   <button type="button" className="small-btn" onClick={() => go('factdash')}>🏃 Fact Dash (best {data.factDashBest})</button>

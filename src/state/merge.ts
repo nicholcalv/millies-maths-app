@@ -1,5 +1,6 @@
 import type { Progress, SkillState } from '../engine/mastery'
-import type { AppData, SessionLog } from './store'
+import type { TablesProgress } from '../engine/tables'
+import type { AppData, HelpLog, SessionLog } from './store'
 
 /*
  * Merges progress from two devices. Millie normally uses one device at a time,
@@ -35,6 +36,18 @@ export function mergeSessions(a: SessionLog[], b: SessionLog[]): SessionLog[] {
   return [...map.values()].sort((x, y) => (x.at ?? 0) - (y.at ?? 0) || x.day.localeCompare(y.day))
 }
 
+export function mergeHelp(a: HelpLog[] = [], b: HelpLog[] = []): HelpLog[] {
+  const map = new Map<number, HelpLog>()
+  for (const h of [...a, ...b]) map.set(h.at, h)
+  return [...map.values()].sort((x, y) => x.at - y.at).slice(-500)
+}
+
+export function mergeTables(a: TablesProgress = {}, b: TablesProgress = {}): TablesProgress {
+  const out: TablesProgress = { ...a }
+  for (const [k, v] of Object.entries(b)) if (!out[k] || v.updatedAt > out[k].updatedAt) out[k] = v
+  return out
+}
+
 /** Merge `incoming` into `local`. Local wins ties on profile. */
 export function mergeData(local: AppData, incoming: AppData): AppData {
   const settingsFromIncoming = (incoming.settingsAt ?? 0) > (local.settingsAt ?? 0)
@@ -48,6 +61,9 @@ export function mergeData(local: AppData, incoming: AppData): AppData {
       factsDone: local.missions.factsDone || incoming.missions.factsDone,
     },
     sessions: mergeSessions(local.sessions, incoming.sessions),
+    helpLog: mergeHelp(local.helpLog, incoming.helpLog),
+    tables: mergeTables(local.tables, incoming.tables),
+    tablesBest: Math.max(local.tablesBest ?? 0, incoming.tablesBest ?? 0),
     stars: Math.max(local.stars, incoming.stars),
     factDashBest: Math.max(local.factDashBest, incoming.factDashBest),
     chestDay: [local.chestDay, incoming.chestDay].filter(Boolean).sort().at(-1) ?? null,

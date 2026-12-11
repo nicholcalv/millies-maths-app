@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { SKILL_BY_ID } from '../curriculum/skills'
+import { today } from '../engine/mastery'
 import { fmt } from '../engine/rng'
+import { update } from '../state/store'
 import type { Question } from '../engine/types'
 import { PromptText } from './QuestionCard'
 import { speak } from './speech'
@@ -63,7 +65,12 @@ export function HelpPanel({ question, wrong, buddy, onClose }: {
         return { steps: body.steps, tip: body.tip ?? '', ai: true }
       })
       .catch(() => ({ ...fallbackSteps(question), ai: false }))
-      .then((s) => live && setState({ phase: 'ready', ...s }))
+      .then((s) => {
+        if (!live) return
+        setState({ phase: 'ready', ...s })
+        const entry = { at: Date.now(), day: today(), skillId: question.skillId, ai: s.ai }
+        update((d) => ({ ...d, helpLog: [...(d.helpLog ?? []), entry].slice(-500) }))
+      })
     return () => {
       live = false
     }

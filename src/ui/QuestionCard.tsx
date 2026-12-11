@@ -105,7 +105,22 @@ export function QuestionCard({ question, mode, readAloud, onDone }: {
       {burst?.kind === 'moo' && <SadCows key={burst.n} />}
       <div className="prompt-row">
         <h2 className="prompt"><PromptText text={question.prompt} /></h2>
-        <button type="button" className="icon-btn" aria-label="Read aloud" onClick={() => speak(question.speak ?? question.prompt)}>🔊</button>
+        <div className="prompt-tools">
+          <button type="button" className="icon-btn" aria-label="Read aloud" onClick={() => speak(question.speak ?? question.prompt)}>🔊</button>
+          {mode === 'practice' && (
+            <button
+              type="button"
+              className="help-btn"
+              onClick={() => {
+                // Help before answering means this one won't count as correct first time.
+                if (firstCorrect === null) setFirstCorrect(false)
+                setHelpOpen(true)
+              }}
+            >
+              🆘 Help me
+            </button>
+          )}
+        </div>
       </div>
 
       {question.visual && <div className="visual"><VisualView visual={question.visual} /></div>}
@@ -167,19 +182,6 @@ export function QuestionCard({ question, mode, readAloud, onDone }: {
         <button type="button" className="hint-btn subtle" onClick={() => setHintsShown((h) => Math.max(h, 1))}>💡 Need a hint?</button>
       )}
 
-      {mode === 'practice' && (
-        <button
-          type="button"
-          className="help-btn"
-          onClick={() => {
-            // Help before answering means this one won't count as correct first time.
-            if (firstCorrect === null) setFirstCorrect(false)
-            setHelpOpen(true)
-          }}
-        >
-          🆘 Help me
-        </button>
-      )}
       {helpOpen && <HelpPanel question={question} wrong={lastWrong} buddy={companionOf(getData()).emoji} onClose={() => setHelpOpen(false)} />}
 
       {finished && mode === 'practice' && (
