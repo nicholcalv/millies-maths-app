@@ -111,7 +111,7 @@ export function Parent({ onExit }: { onExit: () => void }) {
   }
 
   return (
-    <div className="screen parent dash">
+    <div className="screen parent pdash">
       <div className="parent-head">
         <button type="button" className="text-btn" onClick={onExit}>← Back to {data.profile?.name ?? 'the app'}</button>
         <h1>{name}’s maths dashboard</h1>

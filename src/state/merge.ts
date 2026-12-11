@@ -63,6 +63,7 @@ export function mergeData(local: AppData, incoming: AppData): AppData {
     sessions: mergeSessions(local.sessions, incoming.sessions),
     helpLog: mergeHelp(local.helpLog, incoming.helpLog),
     tables: mergeTables(local.tables, incoming.tables),
+    runnerBest: Math.max(local.runnerBest ?? 0, incoming.runnerBest ?? 0),
     tablesBest: Math.max(local.tablesBest ?? 0, incoming.tablesBest ?? 0),
     stars: Math.max(local.stars, incoming.stars),
     factDashBest: Math.max(local.factDashBest, incoming.factDashBest),

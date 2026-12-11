@@ -6,7 +6,7 @@ import { Confetti } from '../ui/Confetti'
 import { IslandMap } from './IslandMap'
 import { allFacts, knownCount } from '../engine/tables'
 
-export type Route = 'session' | 'mission1' | 'mission2' | 'factdash' | 'tables' | 'parent'
+export type Route = 'session' | 'mission1' | 'mission2' | 'factdash' | 'runner' | 'tables' | 'parent'
 
 const CHEST_TREATS = [
   'Did you know? A group of flamingos is called a flamboyance. 🦩',
@@ -156,6 +156,16 @@ export function Home({ go }: { go: (r: Route, island?: string) => void }) {
 
       <h2 className="section-title">Games</h2>
       <div className="games">
+        <button type="button" className="game-card" onClick={() => go('runner')}>
+          <span className="game-emoji">{buddy.emoji}</span>
+          <strong>Buddy Run</strong>
+          <span className="muted small">Best: {data.runnerBest ?? 0}</span>
+        </button>
+        <button type="button" className="game-card" onClick={() => go('tables')}>
+          <span className="game-emoji">⏱️</span>
+          <strong>Speed Tables</strong>
+          <span className="muted small">Best: {data.tablesBest ?? 0}</span>
+        </button>
         <button type="button" className="game-card" onClick={() => go('factdash')}>
           <span className="game-emoji">🏃</span>
           <strong>Fact Dash</strong>

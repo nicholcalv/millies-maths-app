@@ -46,6 +46,8 @@ export interface AppData {
   tables?: TablesProgress
   /** Best score in the times tables speed round. */
   tablesBest?: number
+  /** Best distance in Buddy Run. */
+  runnerBest?: number
   stars: number
   factDashBest: number
   chestDay: string | null
